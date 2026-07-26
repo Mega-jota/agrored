@@ -235,7 +235,7 @@ export default async function AdminUsuarioDetalle({
                     {publicaciones.map((pub: Record<string, unknown>) => (
                       <tr key={pub.id as string} className="hover:bg-gray-50">
                         <td className="py-3 font-medium">
-                          {(pub.cultivo as Record<string, string>)?.nombre || "—"}
+                          {(pub.cultivo as unknown as Record<string, string>)?.nombre || "—"}
                         </td>
                         <td className="py-3">
                           {pub.cantidad as number} {pub.unidad as string}
@@ -285,7 +285,7 @@ export default async function AdminUsuarioDetalle({
                   >
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-medium text-sm">
-                        {(cal.calificador as Record<string, string>)?.nombre || "Usuario"}
+                        {(cal.calificador as unknown as Record<string, string>)?.nombre || "Usuario"}
                       </span>
                       <span className="text-xs text-gray-400">
                         {new Date(cal.created_at).toLocaleDateString("es-CL")}

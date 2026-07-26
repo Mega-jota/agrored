@@ -128,8 +128,8 @@ export default async function AdminOfertas({
               </thead>
               <tbody className="divide-y">
                 {ofertas.map((oferta) => {
-                  const cultivo = oferta.cultivo as Record<string, string> | null;
-                  const perfil = oferta.perfil as Record<string, string> | null;
+                  const cultivo = oferta.cultivo as unknown as Record<string, string> | null;
+                  const perfil = oferta.perfil as unknown as Record<string, string> | null;
                   return (
                     <tr key={oferta.id} className="hover:bg-gray-50">
                       <td className="px-5 py-3 font-medium">

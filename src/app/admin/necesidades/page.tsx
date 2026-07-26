@@ -128,8 +128,8 @@ export default async function AdminNecesidades({
               </thead>
               <tbody className="divide-y">
                 {necesidades.map((nec) => {
-                  const cultivo = nec.cultivo as Record<string, string> | null;
-                  const perfil = nec.perfil as Record<string, string> | null;
+                  const cultivo = nec.cultivo as unknown as Record<string, string> | null;
+                  const perfil = nec.perfil as unknown as Record<string, string> | null;
                   return (
                     <tr key={nec.id} className="hover:bg-gray-50">
                       <td className="px-5 py-3 font-medium">

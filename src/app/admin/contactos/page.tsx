@@ -52,14 +52,14 @@ export default async function AdminContactos() {
               </thead>
               <tbody className="divide-y">
                 {contactos.map((contacto) => {
-                  const solicitante = contacto.solicitante as Record<
-                    string,
-                    string
-                  > | null;
-                  const destinatario = contacto.destinatario as Record<
-                    string,
-                    string
-                  > | null;
+                  const solicitante = contacto.solicitante as unknown as {
+                    id: string;
+                    nombre: string;
+                  } | null;
+                  const destinatario = contacto.destinatario as unknown as {
+                    id: string;
+                    nombre: string;
+                  } | null;
                   return (
                     <tr key={contacto.id} className="hover:bg-gray-50">
                       <td className="px-5 py-3">
@@ -152,14 +152,14 @@ export default async function AdminContactos() {
               </thead>
               <tbody className="divide-y">
                 {calificaciones.map((cal) => {
-                  const calificador = cal.calificador as Record<
-                    string,
-                    string
-                  > | null;
-                  const calificado = cal.calificado as Record<
-                    string,
-                    string
-                  > | null;
+                  const calificador = cal.calificador as unknown as {
+                    id: string;
+                    nombre: string;
+                  } | null;
+                  const calificado = cal.calificado as unknown as {
+                    id: string;
+                    nombre: string;
+                  } | null;
                   return (
                     <tr key={cal.id} className="hover:bg-gray-50">
                       <td className="px-5 py-3">
