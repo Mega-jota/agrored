@@ -16,11 +16,11 @@ export default async function AdminDashboard() {
     supabase
       .from("perfiles")
       .select("*", { count: "exact", head: true })
-      .eq("tipo", "productor"),
+      .eq("es_productor", true),
     supabase
       .from("perfiles")
       .select("*", { count: "exact", head: true })
-      .eq("tipo", "comprador"),
+      .eq("es_comprador", true),
     supabase
       .from("ofertas")
       .select("*", { count: "exact", head: true })
@@ -36,7 +36,7 @@ export default async function AdminDashboard() {
       .eq("verificacion_identidad", "pendiente"),
     supabase
       .from("perfiles")
-      .select("id, nombre, email, tipo, region, verificacion_identidad, created_at")
+      .select("id, nombre, email, tipo, es_productor, es_comprador, region, verificacion_identidad, created_at")
       .order("created_at", { ascending: false })
       .limit(5),
   ]);
@@ -155,16 +155,17 @@ export default async function AdminDashboard() {
                       </Link>
                       <p className="text-xs text-gray-400">{user.email}</p>
                     </td>
-                    <td className="py-3">
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                          user.tipo === "productor"
-                            ? "bg-verde-claro/10 text-verde-agrored"
-                            : "bg-tierra-claro/10 text-tierra"
-                        }`}
-                      >
-                        {user.tipo === "productor" ? "🌾 Productor" : "🏪 Comprador"}
-                      </span>
+                    <td className="py-3 space-x-1">
+                      {user.es_productor && (
+                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-verde-claro/10 text-verde-agrored">
+                          🌾 Productor
+                        </span>
+                      )}
+                      {user.es_comprador && (
+                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-tierra-claro/10 text-tierra">
+                          🏪 Comprador
+                        </span>
+                      )}
                     </td>
                     <td className="py-3 text-gray-600 hidden sm:table-cell">
                       {user.region || "—"}

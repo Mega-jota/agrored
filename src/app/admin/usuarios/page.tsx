@@ -17,7 +17,7 @@ export default async function AdminUsuarios({
 
   let query = supabase
     .from("perfiles")
-    .select("id, nombre, email, tipo, region, telefono, verificacion_identidad, indice_confiabilidad, total_calificaciones, created_at")
+    .select("id, nombre, email, tipo, es_productor, es_comprador, region, telefono, verificacion_identidad, indice_confiabilidad, total_calificaciones, created_at")
     .order("created_at", { ascending: false })
     .limit(50);
 
@@ -26,8 +26,10 @@ export default async function AdminUsuarios({
       `nombre.ilike.%${params.buscar}%,email.ilike.%${params.buscar}%`
     );
   }
-  if (params.tipo) {
-    query = query.eq("tipo", params.tipo);
+  if (params.tipo === "productor") {
+    query = query.eq("es_productor", true);
+  } else if (params.tipo === "comprador") {
+    query = query.eq("es_comprador", true);
   }
   if (params.verificacion) {
     query = query.eq("verificacion_identidad", params.verificacion);
@@ -162,16 +164,17 @@ export default async function AdminUsuarios({
                       </Link>
                       <p className="text-xs text-gray-400">{user.email}</p>
                     </td>
-                    <td className="px-5 py-3">
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                          user.tipo === "productor"
-                            ? "bg-verde-claro/10 text-verde-agrored"
-                            : "bg-tierra-claro/10 text-tierra"
-                        }`}
-                      >
-                        {user.tipo === "productor" ? "🌾 Productor" : "🏪 Comprador"}
-                      </span>
+                    <td className="px-5 py-3 space-x-1">
+                      {user.es_productor && (
+                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-verde-claro/10 text-verde-agrored">
+                          🌾
+                        </span>
+                      )}
+                      {user.es_comprador && (
+                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-tierra-claro/10 text-tierra">
+                          🏪
+                        </span>
+                      )}
                     </td>
                     <td className="px-5 py-3 text-gray-600 hidden md:table-cell">
                       {user.region || "—"}

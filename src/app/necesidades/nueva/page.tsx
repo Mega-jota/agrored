@@ -32,10 +32,10 @@ export default function NuevaNecesidadPage() {
       if (!user) { router.push("/auth/login"); return; }
       const { data: perfil } = await supabase
         .from("perfiles")
-        .select("tipo")
+        .select("es_comprador")
         .eq("id", user.id)
         .single();
-      if (perfil?.tipo !== "comprador") { router.push("/panel"); return; }
+      if (!perfil?.es_comprador) { router.push("/panel"); return; }
       setAuthChecked(true);
     })();
     supabase

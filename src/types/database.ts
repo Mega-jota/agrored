@@ -18,6 +18,8 @@ export interface Perfil {
   indice_confiabilidad: number;
   total_calificaciones: number;
   is_admin: boolean;
+  es_productor: boolean;
+  es_comprador: boolean;
   created_at: string;
   updated_at: string;
 }

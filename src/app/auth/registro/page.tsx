@@ -11,6 +11,7 @@ import {
   type TipoUsuario,
   type TipoComprador,
 } from "@/types/database";
+import { COMUNAS_POR_REGION } from "@/data/comunas-chile";
 
 function RegistroForm() {
   const searchParams = useSearchParams();
@@ -53,7 +54,12 @@ function RegistroForm() {
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    if (name === "region") {
+      setForm({ ...form, region: value, comuna: "" });
+    } else {
+      setForm({ ...form, [name]: value });
+    }
   };
 
   const handleCultivoToggle = (nombre: string) => {
@@ -284,13 +290,21 @@ function RegistroForm() {
           <label className="block text-sm font-medium text-gray-700 mb-1">
             Comuna
           </label>
-          <input
-            type="text"
+          <select
             name="comuna"
             value={form.comuna}
             onChange={handleChange}
             className={inputClass}
-          />
+            disabled={!form.region}
+          >
+            <option value="">{form.region ? "Selecciona comuna" : "Selecciona región primero"}</option>
+            {form.region &&
+              (COMUNAS_POR_REGION[form.region] || []).map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+          </select>
         </div>
 
         {tipo === "productor" && (

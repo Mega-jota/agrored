@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { REGIONES_CHILE } from "@/types/database";
+import { COMUNAS_POR_REGION } from "@/data/comunas-chile";
 
 export default function NuevaOfertaPage() {
   const router = useRouter();
@@ -35,10 +36,10 @@ export default function NuevaOfertaPage() {
       if (!user) { router.push("/auth/login"); return; }
       const { data: perfil } = await supabase
         .from("perfiles")
-        .select("tipo")
+        .select("es_productor")
         .eq("id", user.id)
         .single();
-      if (perfil?.tipo !== "productor") { router.push("/panel"); return; }
+      if (!perfil?.es_productor) { router.push("/panel"); return; }
       setAuthChecked(true);
     })();
     supabase
@@ -95,7 +96,12 @@ export default function NuevaOfertaPage() {
       HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
     >
   ) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    if (name === "region") {
+      setForm({ ...form, region: value, comuna: "" });
+    } else {
+      setForm({ ...form, [name]: value });
+    }
   };
 
   const inputClass =
@@ -251,13 +257,21 @@ export default function NuevaOfertaPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Comuna
                 </label>
-                <input
-                  type="text"
+                <select
                   name="comuna"
                   value={form.comuna}
                   onChange={handleChange}
                   className={inputClass}
-                />
+                  disabled={!form.region}
+                >
+                  <option value="">{form.region ? "Selecciona comuna" : "Selecciona región primero"}</option>
+                  {form.region &&
+                    (COMUNAS_POR_REGION[form.region] || []).map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                </select>
               </div>
             </div>
 

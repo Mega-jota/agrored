@@ -23,6 +23,8 @@ CREATE TABLE perfiles (
   indice_confiabilidad DECIMAL(3,2) DEFAULT 0.00,
   total_calificaciones INTEGER DEFAULT 0,
   is_admin BOOLEAN DEFAULT FALSE,
+  es_productor BOOLEAN DEFAULT FALSE,
+  es_comprador BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -193,19 +195,26 @@ CREATE TRIGGER trigger_actualizar_indice AFTER INSERT ON calificaciones
   FOR EACH ROW EXECUTE FUNCTION actualizar_indice_confiabilidad();
 
 -- Trigger: crear perfil automáticamente al registrarse
-CREATE OR REPLACE FUNCTION handle_new_user()
-RETURNS TRIGGER AS $$
+-- IMPORTANTE: SET search_path = public es necesario porque el servicio de auth
+-- de Supabase ejecuta triggers con un search_path que no incluye public.
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
 DECLARE
   meta JSONB;
-  user_tipo tipo_usuario;
+  user_tipo public.tipo_usuario;
 BEGIN
   meta := NEW.raw_user_meta_data;
   IF meta IS NULL OR meta->>'tipo' IS NULL THEN RETURN NEW; END IF;
-  user_tipo := (meta->>'tipo')::tipo_usuario;
+  user_tipo := (meta->>'tipo')::public.tipo_usuario;
   IF EXISTS (SELECT 1 FROM public.perfiles WHERE id = NEW.id) THEN RETURN NEW; END IF;
-  INSERT INTO public.perfiles (id, tipo, nombre, rut, email, telefono, region, comuna)
+  INSERT INTO public.perfiles (id, tipo, nombre, rut, email, telefono, region, comuna, es_productor, es_comprador)
   VALUES (NEW.id, user_tipo, COALESCE(meta->>'nombre',''), COALESCE(meta->>'rut',''),
-    NEW.email, COALESCE(meta->>'telefono',''), meta->>'region', meta->>'comuna');
+    NEW.email, COALESCE(meta->>'telefono',''), meta->>'region', meta->>'comuna',
+    user_tipo = 'productor', user_tipo = 'comprador');
   IF user_tipo = 'productor' THEN
     INSERT INTO public.productores (id, nombre_predio, cultivos_principales)
     VALUES (NEW.id, COALESCE(meta->>'nombre_predio',''),
@@ -215,11 +224,11 @@ BEGIN
   ELSE
     INSERT INTO public.compradores (id, empresa, tipo)
     VALUES (NEW.id, COALESCE(meta->>'empresa',''),
-      COALESCE((meta->>'tipo_comprador')::tipo_comprador, 'otro'));
+      COALESCE((meta->>'tipo_comprador')::public.tipo_comprador, 'otro'));
   END IF;
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
 
 CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION handle_new_user();
