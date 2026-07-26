@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme {
+  --color-verde-agrored: #2D6A4F;
+  --color-verde-claro: #52B788;
+  --color-verde-oscuro: #1B4332;
+  --color-tierra: #8B6914;
+  --color-tierra-claro: #D4A843;
+  --color-crema: #FEFAE0;
+  --color-gris-campo: #F5F5F0;
+}
